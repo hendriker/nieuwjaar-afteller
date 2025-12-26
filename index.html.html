@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aftellen naar Nieuwjaar</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+}
+
+#app {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: black;
+
+  background: linear-gradient(
+    60deg,
+    red, orange, yellow, lime,
+    cyan, blue, violet, magenta
+  );
+  background-size: 600% 600%;
+  animation: rainbow 1s linear infinite;
+}
+
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+#title {
+  font-size: 8vw;
+  font-weight: bold;
+  margin-bottom: 20px;
+  word-wrap: break-word;
+  color: black;
+}
+
+#timer {
+  font-size: 18vw;
+  font-weight: 900;
+  line-height: 1;
+  word-wrap: break-word;
+  color: black;
+}
+
+.confetti, .fireworkUp {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.confetti {
+  top: -50px;
+  font-size: 30px;
+  animation: fall linear forwards;
+}
+
+.fireworkUp {
+  bottom: 0;
+  font-size: 40px;
+  animation: shootUp linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes shootUp {
+  to {
+    transform: translateY(-110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+@keyframes blinkRainbow {
+  0% { color: red; }
+  14% { color: orange; }
+  28% { color: yellow; }
+  42% { color: lime; }
+  57% { color: cyan; }
+  71% { color: blue; }
+  85% { color: violet; }
+  100% { color: magenta; }
+}
+
+@media (max-width: 768px) {
+  #title { font-size: 10vw; }
+  #timer { font-size: 22vw; }
+  .confetti { font-size: 25px; }
+  .fireworkUp { font-size: 30px; }
+}
+
+@media (max-width: 480px) {
+  #title { font-size: 12vw; }
+  #timer { font-size: 26vw; }
+  .confetti { font-size: 20px; }
+  .fireworkUp { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="title"></div>
+  <div id="timer"></div>
+</div>
+
+<audio id="newYearMusic" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1f2f2b5d68.mp3?filename=happy-new-year-11233.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const targetYear = new Date().getFullYear() + 1;
+const titleDiv = document.getElementById("title");
+const timerDiv = document.getElementById("timer");
+const music = document.getElementById("newYearMusic");
+
+/* 🎇🎆🎉🎁 titel aanpassen */
+titleDiv.textContent = "Aftellen naar " + targetYear + " 🎇🎇🎆🎉🎁";
+
+let newYearReached = false;
+const emojis = ["🎉","🎊","✨","🎆","🎇","⭐","💥","🥳"];
+
+function updateTimer() {
+  const now = new Date();
+  const target = new Date(targetYear, 0, 1, 0, 0, 0);
+  const diff = target - now;
+
+  if(diff <= 0){
+    timerDiv.textContent = "🎉 GELUKKIG NIEUWJAAR 🎉";
+    if(!newYearReached){
+      newYearReached = true;
+      launchNewYearConfetti();
+      launchFireworkUp();
+      playMusic();
+      startCrazyBackground();
+      startBlinkingTimer();
+    }
+    return;
+  }
+
+  const h = Math.floor(diff/3600000);
+  const m = Math.floor((diff/60000)%60);
+  const s = Math.floor((diff/1000)%60);
+
+  timerDiv.textContent = `${h.toString().padStart(2,"0")} : ${m.toString().padStart(2,"0")} : ${s.toString().padStart(2,"0")}`;
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+
+/* Random confetti */
+function dropEmoji(){
+  const e = document.createElement("div");
+  e.className = "confetti";
+  e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.left = Math.random()*100 + "vw";
+  e.style.animationDuration = (Math.random()*2+2) + "s";
+  e.style.fontSize = (30+Math.random()*20)+"px";
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),4000);
+}
+setInterval(dropEmoji,150);
+
+/* Nieuwjaar confetti */
+function launchNewYearConfetti(){
+  const bigEmojis = ["🎉","🎊","✨","🎆","🎇","⭐","💥","🥳","🎈","🍾"];
+  for(let i=0;i<500;i++){
+    const e = document.createElement("div");
+    e.className = "confetti";
+    e.textContent = bigEmojis[Math.floor(Math.random()*bigEmojis.length)];
+    e.style.left = Math.random()*100 + "vw";
+    e.style.fontSize = (50+Math.random()*80)+"px";
+    e.style.animationDuration = (1.5+Math.random()*2)+"s";
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(),6000);
+  }
+}
+
+/* Vuurwerk omhoog */
+function launchFireworkUp(){
+  const fireworkEmojis = ["🎆","🎇","✨","⭐","💫","🌟"];
+  for(let i=0;i<250;i++){
+    const f = document.createElement("div");
+    f.className = "fireworkUp";
+    f.textContent = fireworkEmojis[Math.floor(Math.random()*fireworkEmojis.length)];
+    f.style.left = Math.random()*100 + "vw";
+    f.style.fontSize = (40+Math.random()*60)+"px";
+    f.style.animationDuration = (1+Math.random()*1.5)+"s";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),5000);
+  }
+}
+
+/* Muziek fade-in en stop */
+function playMusic(){
+  music.volume=0;
+  music.play().catch(e=>console.log("Audio geblokkeerd:",e));
+  const targetVolume=0.3;
+  const fadeDuration=8000;
+  const interval=100;
+  const step=(targetVolume/fadeDuration)*interval;
+  const fadeIn = setInterval(()=>{
+    if(music.volume+step>=targetVolume){
+      music.volume=targetVolume;
+      clearInterval(fadeIn);
+    } else music.volume+=step;
+  },interval);
+  const randomTime=Math.random()*7200000;
+  setTimeout(()=>{
+    music.pause();
+    music.currentTime=0;
+  },randomTime);
+}
+
+/* Achtergrond crazy rainbow */
+function startCrazyBackground(){
+  document.getElementById("app").style.animation="crazyRainbow 0.3s linear infinite";
+}
+const styleSheet = document.createElement("style");
+styleSheet.innerHTML = `@keyframes crazyRainbow{
+0%{background-position:0% 0%}
+25%{background-position:100% 0%}
+50%{background-position:100% 100%}
+75%{background-position:0% 100%}
+100%{background-position:0% 0%}
+}`;
+document.head.appendChild(styleSheet);
+
+/* Knipperende timer en titel */
+function startBlinkingTimer(){
+  titleDiv.style.animation="blinkRainbow 0.3s linear infinite";
+  timerDiv.style.animation="blinkRainbow 0.3s linear infinite";
+}
+</script>
+</body>
+</html>
